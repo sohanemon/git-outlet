@@ -17,11 +17,12 @@ const (
 
 // NOTE: Settings holds the defaults applied to every publish entry.
 type Settings struct {
-	Owner      string
-	Mode       string
-	Branch     string
-	Message    string
-	SecretScan bool
+	Owner                 string
+	Mode                  string
+	Branch                string
+	FallbackMessage       string
+	MessageFromLastCommit bool
+	SecretScan            bool
 }
 
 // NOTE: Entry describes a published file or folder; empty Mode and Message mean "inherit from Settings".
@@ -193,8 +194,12 @@ func (p *parser) settings(n *yaml.Node, s *Settings) {
 			}
 		case "branch":
 			s.Branch = p.string(key, value)
-		case "message":
-			s.Message = p.string(key, value)
+		case "fallback_message":
+			s.FallbackMessage = p.string(key, value)
+		case "message_from_last_commit":
+			if b, ok := p.boolean(key, value); ok {
+				s.MessageFromLastCommit = b
+			}
 		case "secret_scan":
 			if b, ok := p.boolean(key, value); ok {
 				s.SecretScan = b

@@ -2,7 +2,8 @@ settings:
   owner: your-github-username
   mode: copy
   branch: main
-  message: "Update from private repo"
+  message_from_last_commit: true
+  fallback_message: "Update from private repo"
   secret_scan: true
 
 publish:

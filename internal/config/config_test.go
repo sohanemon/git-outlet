@@ -60,7 +60,8 @@ func TestLoad(t *testing.T) {
   owner: sohanemon
   mode: subtree
   branch: dev
-  message: "Ship it"
+  fallback_message: "Ship it"
+  message_from_last_commit: true
   secret_scan: false
 publish:
   helpers.js: src/utils/helpers.js
@@ -74,11 +75,12 @@ publish:
 `,
 			want: &Config{
 				Settings: Settings{
-					Owner:      "sohanemon",
-					Mode:       "subtree",
-					Branch:     "dev",
-					Message:    "Ship it",
-					SecretScan: false,
+					Owner:                 "sohanemon",
+					Mode:                  "subtree",
+					Branch:                "dev",
+					FallbackMessage:       "Ship it",
+					MessageFromLastCommit: true,
+					SecretScan:            false,
 				},
 				Entries: []Entry{
 					{Name: "helpers.js", Path: "src/utils/helpers.js"},
@@ -95,7 +97,7 @@ publish:
 			},
 		},
 		{
-			name: "defaults keep entry mode and message empty",
+			name: "defaults keep entry mode and messages empty",
 			yaml: `publish:
   plain: src/plain
   mapped:

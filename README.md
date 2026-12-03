@@ -68,7 +68,8 @@ File entries publish as Gists. Folder entries publish as public repositories in 
 | `owner` | string | empty | GitHub owner; empty uses the authenticated `gh` account. |
 | `mode` | string | `copy` | Default folder mode: `copy` or `subtree`. |
 | `branch` | string | `main` | Branch for public repositories. |
-| `message` | string | empty | Default commit message for copy-mode folders. |
+| `message_from_last_commit` | boolean | `false` | Use the latest private commit message as the default for copy-mode folders. |
+| `fallback_message` | string | empty | Message used when no CLI, entry, or usable last-commit message is available. |
 | `secret_scan` | boolean | `true` | Run gitleaks before publishing and when `check --scan` is used. |
 
 ### Entry fields
@@ -79,7 +80,7 @@ File entries publish as Gists. Folder entries publish as public repositories in 
 | `description` | string | empty | Gist or newly created repository description. |
 | `include` | list of strings | empty | Include matching files in copy mode. |
 | `exclude` | list of strings | empty | Exclude matching files after inclusion; exclude wins. |
-| `message` | string | empty | Copy-mode commit message; overrides the settings message. |
+| `message` | string | empty | Copy-mode commit message; overrides the last-commit and fallback messages. |
 | `mode` | string | inherited from settings (`copy`) | Folder publishing mode. File entries always publish as Gists. |
 
 Patterns are relative to `path`. A pattern without `/` matches a base name at any depth; a pattern with `/` matches the full relative path. `**` matches across directories. Only tracked files are selected. `subtree` publishes the whole folder and does not support include or exclude patterns.
@@ -90,7 +91,7 @@ Patterns are relative to `path`. A pattern without `/` matches a base name at an
 
 | Mode | History published | Message | Selection |
 | --- | --- | --- | --- |
-| `copy` | Current selected files only | `-m`, entry message, settings message, then a generated message | Include/exclude supported |
+| `copy` | Current selected files only | `-m`, entry message, last commit (when enabled), fallback message, then a generated message | Include/exclude supported |
 | `subtree` | Full folder history, including deleted files and old versions | Source commit messages | Whole folder |
 
 Folder repositories must be public. An existing non-empty repository that git-outlet does not record requires `--adopt`.
@@ -115,7 +116,7 @@ Before publishing, git-outlet blocks suspicious filenames such as `.env`, privat
 | `--config PATH` | Read a different config file. |
 | `--version` | Print version, commit, and build date. |
 
-`-m` applies to every copy-mode folder in the run and overrides entry and settings messages. Gists and subtree entries ignore it. Empty or whitespace-only messages are rejected. During a dry run, changed folders show the message that would be committed; multiline messages show only the first line.
+`-m` applies to every copy-mode folder in the run and overrides entry and settings messages. With `message_from_last_commit: true`, copy-mode entries without a CLI or entry message use the full latest private commit message. If it is empty or unavailable, git-outlet uses `fallback_message`, then a generated message based on the short commit SHA. Gists and subtree entries ignore these message settings. Empty or whitespace-only CLI messages are rejected. During a dry run, changed folders show the message that would be committed; multiline messages show only the first line.
 
 Run the command for your shell. Add it to your shell's startup file to enable completion in future sessions.
 

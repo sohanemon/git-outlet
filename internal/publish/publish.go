@@ -498,8 +498,14 @@ func (r *run) entryMessage(entry config.Entry) (string, error) {
 	if entry.Message != "" {
 		return entry.Message, nil
 	}
-	if r.opts.Config.Settings.Message != "" {
-		return r.opts.Config.Settings.Message, nil
+	if r.opts.Config.Settings.MessageFromLastCommit {
+		message, err := gitx.LastCommitMessage(r.ctx, r.opts.Root)
+		if err == nil && strings.TrimSpace(message) != "" {
+			return message, nil
+		}
+	}
+	if r.opts.Config.Settings.FallbackMessage != "" {
+		return r.opts.Config.Settings.FallbackMessage, nil
 	}
 
 	if !r.shaSet {

@@ -877,23 +877,31 @@ func TestPublishRepoStateSavedPerEntry(t *testing.T) {
 
 func TestPublishRepoMessagePrecedence(t *testing.T) {
 	tests := []struct {
-		name     string
-		flag     string
-		entry    string
-		settings string
-		want     string
+		name       string
+		flag       string
+		entry      string
+		fallback   string
+		fromLast   bool
+		lastCommit string
+		want       string
 	}{
-		{name: "flag wins", flag: "from flag", entry: "from entry", settings: "from settings", want: "from flag"},
-		{name: "entry wins over settings", entry: "from entry", settings: "from settings", want: "from entry"},
-		{name: "settings wins over default", settings: "from settings", want: "from settings"},
-		{name: "default uses the private HEAD", want: ""},
+		{name: "flag wins", flag: "from flag", entry: "from entry", fallback: "from fallback", fromLast: true, want: "from flag"},
+		{name: "entry wins over last commit", entry: "from entry", fallback: "from fallback", fromLast: true, want: "from entry"},
+		{name: "last commit wins over fallback", fallback: "from fallback", fromLast: true, want: "init"},
+		{name: "full last commit message is preserved", fromLast: true, lastCommit: "Add feature\n\nExplain the change", want: "Add feature\n\nExplain the change"},
+		{name: "fallback used when last commit setting is disabled", fallback: "from fallback", want: "from fallback"},
+		{name: "generated message remains final fallback", want: ""},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			root := newRepo(t)
+			if tt.lastCommit != "" {
+				runGit(t, root, "commit", "--amend", "-q", "-m", "Add feature", "-m", "Explain the change")
+			}
 			cfg := repoConfig(config.Entry{Name: "my-cool-app", Path: "projects/my-cool-app", Message: tt.entry})
-			cfg.Settings.Message = tt.settings
+			cfg.Settings.FallbackMessage = tt.fallback
+			cfg.Settings.MessageFromLastCommit = tt.fromLast
 
 			repos := newFakeRepositor()
 			_, err := runPublish(t, root, cfg, &fakeGister{}, func(opts *Options) {

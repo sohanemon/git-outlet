@@ -50,6 +50,16 @@ func ShortHead(ctx context.Context, dir string) (string, error) {
 	return strings.TrimSpace(out), nil
 }
 
+// NOTE: LastCommitMessage returns the full message from HEAD, without surrounding whitespace.
+func LastCommitMessage(ctx context.Context, dir string) (string, error) {
+	out, err := execRunner{}.Run(ctx, dir, "git", "log", "-1", "--format=%B")
+	if err != nil {
+		return "", fmt.Errorf("read last commit message of %s: %w", dir, err)
+	}
+
+	return strings.TrimSpace(out), nil
+}
+
 func root(ctx context.Context, runner Runner, dir string) (string, error) {
 	out, err := runner.Run(ctx, dir, "git", "rev-parse", "--show-toplevel")
 	if err != nil {

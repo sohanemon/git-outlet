@@ -2,7 +2,7 @@ module github.com/sohanemon/git-outlet
 
 go 1.22.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/bmatcuk/doublestar/v4 v4.10.4
